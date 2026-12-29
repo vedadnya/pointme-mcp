@@ -1,0 +1,25 @@
+{
+  "name": "pointme-mcp",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Read-only award flight tools for MCP hosts and JSON clients",
+  "engines": { "node": ">=22.12.0" },
+  "bin": { "pointme-mcp": "src/server.mjs" },
+  "exports": {
+    ".": "./src/tools.mjs",
+    "./http": "./src/http.mjs"
+  },
+  "files": ["src", "examples", "README.md"],
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test",
+    "http": "node src/server.mjs --http",
+    "config": "node src/server.mjs config",
+    "demo": "node src/server.mjs call compare_awards examples/awards.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  }
+}

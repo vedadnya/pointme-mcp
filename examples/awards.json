@@ -1,0 +1,9 @@
+{
+  "offers": [
+    { "label": "Flight A", "program": "Example Air", "miles": 42500, "cashUSD": 313.3, "stops": 1 },
+    { "label": "Flight B", "program": "Sample Club", "miles": 44000, "cashUSD": 13, "stops": 1 }
+  ],
+  "passengers": 1,
+  "sortBy": "value",
+  "centsPerPoint": 1.5
+}

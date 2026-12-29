@@ -1,0 +1,8 @@
+{
+  "origins": ["SFO"],
+  "destinations": ["HND", "NRT"],
+  "date": "2027-10-15",
+  "flexDays": 5,
+  "passengers": 1,
+  "cabin": "business"
+}

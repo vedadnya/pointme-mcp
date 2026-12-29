@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+secrets/
+*.har
+*.log
+*.sse
+*.token
+*.local.*
+*.tgz
+coverage/
