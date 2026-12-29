@@ -32,7 +32,7 @@ test('an anonymous SDK client can use both public tools but cannot access accoun
       offers: [{ label: 'Example', program: 'Program', miles: 40000, cashUSD: 3 }], passengers: 2,
     });
     assert.equal(comparison.structuredContent.results[0].totalCashUSD, 6);
-    for (const privateTool of ['pointme_status', 'search_awards']) {
+    for (const privateTool of ['pointme_status', 'pointme_balance', 'search_awards']) {
       const unavailable = await call(privateTool, {});
       assert.equal(unavailable.isError, true);
       assert.match(unavailable.content[0].text, /not found/);

@@ -19,7 +19,7 @@ test('installed stdio process advertises working tools and never searches withou
   await client.connect(transport);
   t.after(() => client.close());
   const tools = (await client.listTools()).tools;
-  assert.deepEqual(tools.map(t => t.name), ['plan_search', 'compare_awards', 'pointme_status', 'search_awards']);
+  assert.deepEqual(tools.map(t => t.name), ['plan_search', 'compare_awards', 'pointme_status', 'pointme_balance', 'search_awards']);
   assert.ok(tools.every(tool => tool.annotations.readOnlyHint && tool.inputSchema.type === 'object'));
   const call = (name, args) => client.callTool({ name, arguments: args });
   assert.equal((await call('pointme_status', {})).structuredContent.credentialConfigured, false);
@@ -30,6 +30,10 @@ test('installed stdio process advertises working tools and never searches withou
     { label: 'A', program: 'Test', miles: 20000, cashUSD: 10 },
   ], passengers: 2 });
   assert.equal(result.structuredContent.results[0].pointsNeeded, 40000);
+  const balance = tools.find(tool => tool.name === 'pointme_balance');
+  assert.equal(balance.annotations.openWorldHint, true);
+  assert.match(balance.description, /subset/);
+  assert.equal((await call('pointme_balance', {})).isError, true);
   const error = await call('search_awards', trip);
   assert.equal(error.isError, true);
   assert.match(error.content[0].text, /No dedicated API/);

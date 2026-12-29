@@ -73,6 +73,7 @@ Connect to `http://127.0.0.1:8787/mcp` using the header `Authorization: Bearer <
 
 | Tool | Inputs and behavior |
 | --- | --- |
+| `pointme_balance` | No arguments. Read balances for the current member. Check the returned `coverage` before using them. |
 | `pointme_status` | Checks whether a credential is configured locally. Makes no network request. |
 | `plan_search` | Accepts origin and destination IATA code arrays, ISO date, passenger count, cabin and flexible days on each side. Outputs up to 120 unique combinations, nearest dates first. Codes are checked for format. No availability lookup. |
 | `compare_awards` | Ranks supplied one-way offers by points, cash charges, duration or estimated total value. Use `centsPerPoint` with `sortBy: "value"`. See [the example fares](../examples/awards.json). |
@@ -96,6 +97,16 @@ Keep API credentials out of prompts, tool arguments, version control and shared 
 The client sends one POST to `api.point.me/api/initiateSearch`, then a GET to `api.point.me/api/subscribeToSearch`. The observed browser request also included an AWS WAF token. The adapter stops on a browser challenge, denial or rate limit. It does not read browser sessions, generate challenge tokens, follow redirects or retry.
 
 A browser search confirmed the request fields, event names and a partial fare preview. The adapter treats the most recent SEARCH event as a complete snapshot and waits for COMPLETE with a matching request ID. This assumption and the additional cabin codes and passenger counts still need live API verification. Route labels are local ordinals. Confirm specific flights, cabins, fees and availability before transferring points.
+
+## Balance verification
+
+The two services use different origins and authorization contexts.
+
+- The source CLI and experimental member build use the bearer flow for `api.point.me/api/users/current/rewardBalances`. This response can omit programs. The tool always labels it `partial` and returns `subtotalPoints`.
+- A trusted host that already has an authorized, single-member transport for `https://www.point.me` can inject it as `createServer({ walletFetch })`. This function follows the Fetch API. The server gets the signed-in profile from `/api/users/with-search-app-data`, then requests `/api/users/wallet` for that profile only. It rejects caller-supplied identifiers. No search token is forwarded to this origin.
+- The wallet result includes a verified program sum, counts of manual, synced and parsed balance records, and the listed live-search entitlement. Totals include negative adjustments. Distinct programs can hold several balance records. The combined figure spans different currencies.
+
+No default browser session bridge ships with the CLI or the download. A signed-in browser verified the response structure and total, and a sanitized in-memory replay checked the MCP result. The tests use fictional accounts. A successful replay does not establish unattended access.
 
 ## Development
 

@@ -28,7 +28,7 @@ test('generated config starts the actual server from a different working directo
   await client.connect(new StdioClientTransport({ ...config, cwd: tmpdir(), env: { POINTME_API_TOKEN: '' } }));
   t.after(() => client.close());
   const actual = await client.listTools();
-  assert.equal(actual.tools.length, 4);
+  assert.equal(actual.tools.length, 5);
   assert.deepEqual(actual, read(['list']));
 });
 
@@ -46,6 +46,7 @@ test('bad commands, invalid JSON, missing credentials and missing HTTP secret fa
   for (const [args, input] of [
     [['--http']], [['call', 'unknown']], [['call', 'plan_search', '-'], 'private-value'],
     [['call', 'plan_search', '-'], '{"private-value":"bad"}'],
+    [['call', 'pointme_balance']],
     [['call', 'search_awards', '-'], '{"origin":"SFO","destination":"NRT","date":"2099-01-01"}'],
   ]) {
     const result = run(args, input);

@@ -83,6 +83,34 @@ test('member sign-in, two-stop search and disconnect keep tokens out of chat', a
   assert.equal(requests.length, 2);
 });
 
+test('member balances require sign-in and disclose only partial records from the current session', async t => {
+  const session = localSession(await tempHome(t));
+  const requests = [];
+  const call = await attach(t, { session, fetchImpl: async (url, options) => {
+    requests.push({ url, options });
+    return Response.json([{ program_id: 8, program_name: 'Sample', program_url: 'https://example.org/private-url',
+      reward_type: 'CREDIT_CARD', points: 12, extra: 'private-info' }]);
+  } });
+  assert.equal((await call('pointme_balance')).isError, true);
+  await session.save({ accessToken: 'private-first', expiresAt: Date.now() + 60000 });
+  assert.equal((await call('pointme_balance', { account: 'other' })).isError, true);
+  assert.equal((await call('pointme_balance', { token: 'reject' })).isError, true);
+  assert.equal(requests.length, 0);
+  const balance = (await call('pointme_balance')).structuredContent;
+  assert.equal(balance.coverage, 'partial');
+  assert.equal(balance.subtotalPoints, 12);
+  assert.equal(balance.recordCount, 1);
+  assert.deepEqual(balance.programs, [{ program: 'Sample', kind: 'CREDIT_CARD', points: 12 }]);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].options.headers.Authorization, 'Bearer private-first');
+  assert.equal((await call('disconnect_pointme')).isError, false);
+  assert.equal((await call('pointme_balance')).isError, true);
+  assert.equal(requests.length, 1);
+  await session.save({ accessToken: 'private-second', expiresAt: Date.now() + 60000 });
+  await call('pointme_balance');
+  assert.equal(requests[1].options.headers.Authorization, 'Bearer private-second');
+});
+
 test('session files isolate OS users, ignore expired grants and enforce private permissions', async t => {
   const home = await tempHome(t);
   const other = localSession(await tempHome(t));
@@ -134,12 +162,14 @@ test('desktop package requires publisher settings, accepts no ambient token and 
   assert.deepEqual((await client.listTools()).tools.map(x => x.name), manifest.tools.map(x => x.name));
   const status = await client.callTool({ name: 'pointme_status', arguments: {} });
   assert.equal(status.structuredContent.signIn, 'sign-in required');
-  const attempt = await client.callTool({ name: 'search_awards', arguments: trip });
-  assert.equal(attempt.isError, true);
-  assert.match(attempt.content[0].text, /connect_pointme/);
+  for (const [name, args] of [['search_awards', trip], ['pointme_balance', {}]]) {
+    const attempt = await client.callTool({ name, arguments: args });
+    assert.equal(attempt.isError, true);
+    assert.match(attempt.content[0].text, /connect_pointme/);
+  }
 });
 
-test('disconnect cancels an active member search before it can retrieve results', async t => {
+test('disconnect cancels active searches and balance requests before they can return data', async t => {
   const session = localSession(await tempHome(t));
   await session.save({ accessToken: 'private-grant', expiresAt: Date.now() + 60000 });
   const ready = Promise.withResolvers();
@@ -148,14 +178,15 @@ test('disconnect cancels an active member search before it can retrieve results'
     calls++;
     return new Promise((resolve, reject) => {
       signal.addEventListener('abort', () => reject(new Error('private-abort')), { once: true });
-      ready.resolve();
+      if (calls === 2) ready.resolve();
     });
   } });
-  const pendingSearch = call('search_awards', trip);
+  const requests = [call('search_awards', trip), call('pointme_balance')];
   await ready.promise;
   assert.equal((await call('disconnect_pointme')).isError, false);
-  const result = await pendingSearch;
-  assert.equal(result.isError, true);
-  assert.match(result.content[0].text, /canceled/);
-  assert.equal(calls, 1);
+  for (const result of await Promise.all(requests)) {
+    assert.equal(result.isError, true);
+    assert.match(result.content[0].text, /canceled/);
+  }
+  assert.equal(calls, 2);
 });

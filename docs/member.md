@@ -1,6 +1,6 @@
 # Sign in with point.me
 
-**Prototype only.** The [public downloads](https://github.com/vedadnya/pointme-mcp/releases) are still offline planners. This branch tests desktop sign-in with simulated accounts. There is no verified member installer yet.
+**Prototype only.** The [public downloads](https://github.com/vedadnya/pointme-mcp/releases) are still offline planners. The signed-in website’s API responses have been checked. Desktop sign-in still uses simulated accounts in tests. There is no verified member installer yet.
 
 ## What the member would do
 
@@ -14,6 +14,8 @@ flowchart LR
   B --> C[Sign in on point.me]
   C --> D[Local session]
   D --> E[One-way API search]
+  D --> G[Partial rewards]
+  G --> H[Program subtotal]
   E --> F[Ranked results in chat]
   classDef violet fill:#694ee1,color:#fff,stroke:#230d43
   classDef mint fill:#2de9a6,color:#230d43,stroke:#230d43
@@ -25,7 +27,14 @@ flowchart LR
 | --- | --- |
 | Sign-in, session expiry and disconnect | Simulated responses only |
 | One-way search and stop limits | Simulated responses for a single date. A connection limit is separate from a multi-city itinerary. |
-| Subscription date windows and My Points | No verified API mapping. The connector cannot read saved programs or balances. |
+| My Points | The wallet API and program sum matched the dashboard during a signed-in browser check. A sanitized replay produced the same MCP result. Independent sign-in remains unverified. |
+| Subscription date windows | No verified API mapping. Each search still covers one date. |
+
+### Which balance is this?
+
+`pointme_balance` can report two different levels of coverage. **Wallet** includes all programs returned by the wallet service, verified against its total. **Partial** is a subtotal from the rewards endpoint. It can omit linked accounts. Never add the two results together.
+
+A live-search entitlement on the profile confirms what the account lists. The connector still needs its own authorization to run searches. See [balance verification](technical.md#balance-verification).
 
 ## Publisher setup
 

@@ -51,10 +51,11 @@ const memberManifest = {
   name: 'pointme-member',
   display_name: 'Award Flight Planner · Member',
   description: 'Plan award trips, compare fares and try experimental one-way searches with point.me.',
-  long_description: 'Use connect_pointme to open auth.point.me in your browser and approve sign-in. Sign in again when the session expires. One-way API search is experimental. Access to saved programs and subscription features is unverified. This is an independent community project.',
+  long_description: 'Use connect_pointme to open auth.point.me in your browser and approve sign-in. Sign in again when the session expires. One-way search and partial reward balances are experimental. Full account totals and all saved programs are unavailable. This is an independent community project.',
   tools: [
     ...manifest.tools,
     { name: 'pointme_status', description: 'Check the local session status.' },
+    { name: 'pointme_balance', description: 'Read a partial list of reward balances for the signed-in account.' },
     { name: 'search_awards', description: 'Try a one-way award search using your authorized point.me session.' },
     { name: 'connect_pointme', description: 'Start sign-in at auth.point.me in your browser.' },
     { name: 'disconnect_pointme', description: 'Remove the local point.me session.' },
@@ -81,6 +82,8 @@ export async function buildExtension({ memberApp } = {}) {
           contents: `
             export class SearchError extends Error {}
             export function credential() { return null; }
+            export const createBalanceClient = createClient;
+            export const createWalletClient = createClient;
             export function createClient() { return () => { throw new SearchError('Offline only.'); }; }
           `,
         }));

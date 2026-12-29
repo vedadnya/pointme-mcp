@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 import { createServer } from './tools.mjs';
-import { createClient, SearchError } from './client.mjs';
+import { createBalanceClient, createClient, SearchError } from './client.mjs';
 import { authorizeDevice } from './device.mjs';
 import { localSession } from './session.mjs';
 
@@ -29,23 +29,29 @@ export function createMemberServer({
   const memberStatus = async () => ({
     signIn: disconnecting ? 'disconnecting' : pending ? 'pending' : await session.read() ? 'session available' : 'sign-in required',
     accessCheck: 'Local state only. Plan and search permissions unverified.',
-    savedPrograms: 'unavailable', datesPerRequest: 1,
+    savedPrograms: 'Partial balances only via pointme_balance. Access unverified.', datesPerRequest: 1,
   });
-  const runSearch = createClient({
+  const memberClient = {
     fetchImpl,
     getToken: async () => {
       const token = !disconnecting && await session.read();
-      if (!token || disconnecting) throw new SearchError('Sign in with connect_pointme before searching.');
+      if (!token || disconnecting) throw new SearchError('Sign in with connect_pointme to access your account.');
       return token;
     },
-  });
-  const search = async (args, signal) => {
+  };
+  const runSearch = createClient(memberClient);
+  const runBalance = createBalanceClient(memberClient);
+  const withSession = async (signal, run) => {
     const active = AbortSignal.any([lifetime.signal, signal]);
-    const result = await runSearch(args, active);
-    if (active.aborted) throw new SearchError('Search canceled.');
+    const result = await run(active);
+    if (active.aborted) throw new SearchError('Account request canceled.');
     return result;
   };
-  const server = createServer({ search, memberStatus });
+  const server = createServer({
+    memberStatus,
+    search: (args, signal) => withSession(signal, active => runSearch(args, active)),
+    readBalance: signal => withSession(signal, runBalance),
+  });
   server.registerTool('connect_pointme', {
     title: 'Sign in to point.me',
     description: 'Only on explicit user request. Opens point.me in the local browser for approval. Never request a password, code or token in chat.',

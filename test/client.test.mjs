@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { createClient, credential, SearchError } from '../src/client.mjs';
+import { createBalanceClient, createClient, credential, SearchError } from '../src/client.mjs';
 
 const trip = { origin: 'EWR', destination: 'HAN', date: '2099-10-25', passengers: 2, cabin: 'economy' };
 const ids = { fsr_request_id: 23, search_key: 'sample.key', user_search_request_id: 'sample-id' };
@@ -17,16 +17,93 @@ const stream = (identity = { request_id: 23 }) => new Response(
 
 function mock(replies, getToken = async () => 'fake-marker') {
   const calls = [];
-  const search = createClient({
+  const options = {
     getToken,
     fetchImpl: async (url, options) => {
       calls.push({ url: new URL(url), ...options });
       const reply = replies.shift();
       return typeof reply === 'function' ? reply(options) : reply;
     },
-  });
-  return { search, calls };
+  };
+  return { search: createClient(options), readBalance: createBalanceClient(options), calls };
 }
+
+const reward = {
+  program_id: 9999, program_name: 'Example Air', reward_type: 'AIRLINE', points: 10.1,
+  program_url: 'https://example.invalid/private', created_at: 'private-timestamp',
+  updated_at: 'private-timestamp', account: 'private-name',
+};
+
+test('balances use one authenticated GET and return only program subtotals with partial coverage', async () => {
+  const { readBalance, calls } = mock([Response.json([
+    reward, { ...reward, program_name: 'Other Club', reward_type: 'CREDIT_CARD', points: -0.29 },
+  ])]);
+  const result = await readBalance();
+  assert.equal(calls.length, 1);
+  const [req] = calls;
+  assert.equal(req.url.href, 'https://api.point.me/api/users/current/rewardBalances');
+  assert.equal(req.method, 'GET');
+  assert.equal(req.body, undefined);
+  assert.equal(req.redirect, 'error');
+  assert.equal(req.credentials, 'omit');
+  assert.equal(req.cache, 'no-store');
+  assert.deepEqual(req.headers, { Authorization: 'Bearer fake-marker', 'X-Cobrand': 'default', Accept: 'application/json' });
+  assert.deepEqual(result.programs, [
+    { program: 'Example Air', kind: 'AIRLINE', points: 10.1 },
+    { program: 'Other Club', kind: 'CREDIT_CARD', points: -0.29 },
+  ]);
+  assert.equal(result.coverage, 'partial');
+  assert.equal(result.recordCount, 2);
+  assert.equal(result.subtotalPoints, 9.81);
+  assert.match(result.notice, /full point\.me total.*connected-account count.*cannot be pooled/);
+  assert.doesNotMatch(JSON.stringify(result), /private|9999|fake-marker|https/);
+});
+
+test('an empty balance response remains a subset, never evidence of a zero wallet', async () => {
+  const { readBalance } = mock([Response.json([])]);
+  const result = await readBalance();
+  assert.equal(result.coverage, 'partial');
+  assert.equal(result.recordCount, 0);
+  assert.deepEqual(result.programs, []);
+  assert.equal(result.subtotalPoints, 0);
+});
+
+test('balance requests stop on missing credentials, malformed replies and access failures', async () => {
+  const missing = mock([], async () => null);
+  await assert.rejects(missing.readBalance(), /No dedicated API/);
+  assert.equal(missing.calls.length, 0);
+  for (const failure of [
+    ...[401, 403, 429].map(status => new Response('private', { status })),
+    Response.json([reward], { headers: { 'x-amzn-waf-action': 'challenge' } }),
+    new Response('private', { headers: { 'Content-Type': 'application/json' } }),
+    new Response('[]', { headers: { 'Content-Type': 'text/html' } }),
+    Response.json({ private: [reward] }), Response.json([reward, null]),
+    Response.json([{ ...reward, ignored: 'x'.repeat(512 * 1024) }]),
+    ...[{ program_name: '  ' }, { program_name: 'private\n' }, { reward_type: null },
+      { points: '10' }, { points: null }, { points: 0.001 }, { points: Number.MAX_SAFE_INTEGER },
+    ].map(fields => Response.json([reward, { ...reward, ...fields }])),
+    () => { throw new Error('private'); },
+  ]) {
+    const { readBalance, calls } = mock([failure]);
+    await assert.rejects(readBalance(), err => err instanceof SearchError && !/private|fake-marker|Example Air/.test(err.message));
+    assert.equal(calls.length, 1);
+  }
+});
+
+test('canceled balance calls never expose the cancellation reason or return results', async () => {
+  const started = Promise.withResolvers();
+  const controller = new AbortController();
+  const { readBalance, calls } = mock([({ signal }) => new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    started.resolve();
+  })]);
+  const pending = readBalance(controller.signal);
+  await started.promise;
+  controller.abort(new Error('private-cancel'));
+  await assert.rejects(pending, /^Error: Balance request canceled\.$/);
+  await assert.rejects(readBalance(controller.signal), /^Error: Balance request canceled\.$/);
+  assert.equal(calls.length, 1);
+});
 
 test('credentials require an explicit valid bearer value', async () => {
   assert.equal(await credential({}), null);

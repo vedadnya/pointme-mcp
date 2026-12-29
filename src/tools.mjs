@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import metadata from '../package.json' with { type: 'json' };
 import { plan } from './plan.mjs';
-import { createClient, credential, SearchError } from './client.mjs';
+import { createBalanceClient, createWalletClient, createClient, credential, SearchError } from './client.mjs';
 import { normalize, rank } from './awards.mjs';
 
 const name = z.string().trim().min(1).max(96).regex(/^[^\u0000-\u001f]+$/);
@@ -36,7 +36,7 @@ const filters = {
 };
 const liveClient = createClient();
 
-export function createServer({ search = liveClient, getToken = credential, offlineOnly = false, memberStatus } = {}) {
+export function createServer({ search = liveClient, getToken = credential, offlineOnly = false, memberStatus, readBalance, walletFetch } = {}) {
   const server = new McpServer({ name: metadata.name, version: metadata.version });
   function register(id, title, description, schema, run, online = false) {
     server.registerTool(id, {
@@ -68,19 +68,25 @@ export function createServer({ search = liveClient, getToken = credential, offli
     { offers: z.array(offer).min(1).max(500), passengers, ...filters },
     ({ offers, ...options }) => ({ source: 'supplied offers', ...rank(offers, options) }));
 
-  // The desktop installer and hosted connector never register account tools.
+  // The offline desktop installer and hosted connector never register account tools.
   if (offlineOnly) return server;
 
   register('pointme_status', 'Check local point.me setup',
     'Check local sign-in or API configuration. Does not verify subscription or search access.',
     {}, memberStatus ?? (async () => ({
       credentialConfigured: Boolean(await getToken()), accessCheck: 'Local configuration only. No live request was made.',
-      localTools: ['plan_search', 'compare_awards'],
+      localTools: ['plan_search', 'compare_awards'], savedPrograms: walletFetch ? 'Member wallet transport configured. Access unverified.' : 'Partial balances only via pointme_balance. Access unverified.',
       liveRequirements: 'Requires permission from point.me and a compatible API bearer credential. No browser or WAF automation.',
     })));
 
+  const balance = walletFetch ? createWalletClient({ walletFetch }) : readBalance ?? createBalanceClient({ getToken });
+  register('pointme_balance', walletFetch ? 'Read the point.me wallet' : 'Read partial point.me reward balances',
+    walletFetch ? 'Read the current member’s wallet, program balances and listed search entitlement. Different currencies cannot be pooled.' :
+    'Read reward balances for the signed-in member. This endpoint returns a subset. Never present its subtotal as the full account balance or its records as all saved programs or connected accounts.',
+    {}, (_, signal) => balance(signal), true);
+
   register('search_awards', 'Search point.me for a one-way trip',
-    'One authorized API search for one date and route, with a maximum number of connections. Cannot access saved programs, balances or account date ranges. Avoid retries and parallel searches. Verify cabin before transferring points.',
+    'One authorized API search for one date and route, with a maximum number of connections. Does not apply saved balances or account date ranges. Avoid retries and parallel searches. Verify cabin before transferring points.',
     { origin: airport, destination: airport, date, cabin, passengers, ...filters },
     async (args, signal) => {
       if (args.sortBy === 'value' && !args.centsPerPoint) throw new RangeError('Supply centsPerPoint to compare total value.');
