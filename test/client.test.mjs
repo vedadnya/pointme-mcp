@@ -158,3 +158,13 @@ test('rejects concurrent work, propagates abort and releases the client afterwar
   assert.deepEqual(await search(trip), { query: trip, routes });
   assert.equal(calls.length, 4);
 });
+
+test('zero stops reaches the API and invalid limits never start a search', async () => {
+  const { search, calls } = mock([initialized(), stream()]);
+  for (const maxStops of [-1, 1.5, 6, null, '2']) {
+    await assert.rejects(search({ ...trip, maxStops }), /stops/);
+  }
+  assert.equal(calls.length, 0);
+  await search({ ...trip, maxStops: 0 });
+  assert.equal(JSON.parse(calls[0].body).max_stops, '0');
+});

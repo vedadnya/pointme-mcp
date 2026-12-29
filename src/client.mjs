@@ -65,6 +65,10 @@ export function createClient({ fetchImpl = fetch, getToken = credential, timeout
   return async function search(input, signal) {
     const [query] = plan({ origins: [input.origin], destinations: [input.destination],
       date: input.date, passengers: input.passengers, cabin: input.cabin });
+    const maxStops = input.maxStops === undefined ? 5 : input.maxStops;
+    if (!Number.isInteger(maxStops) || maxStops < 0 || maxStops > 5) {
+      throw new SearchError('Choose a maximum of zero to five stops.');
+    }
     if (busy) throw new SearchError('A point.me search is in progress. Wait until it completes.');
     if (query.date < new Date().toISOString().slice(0, 10)) throw new SearchError('Choose a future departure date.');
     busy = true;
@@ -73,7 +77,7 @@ export function createClient({ fetchImpl = fetch, getToken = credential, timeout
     const abort = AbortSignal.any([controller.signal, timeout, ...(signal ? [signal] : [])]);
     try {
       const token = await getToken();
-      if (!token) throw new SearchError('No dedicated API credential configured. Live search is unavailable. Use plan_search or compare_awards locally. Never send browser credentials in chat.');
+      if (!token) throw new SearchError('No dedicated API credential or usable member session. Check local sign-in and authorization. Never send browser credentials in chat.');
       const headers = { Authorization: 'Bearer ' + token, 'X-Cobrand': 'default' };
       const options = { redirect: 'error', credentials: 'omit', signal: abort };
       const init = await fetchImpl(api + 'initiateSearch', {
@@ -82,7 +86,7 @@ export function createClient({ fetchImpl = fetch, getToken = credential, timeout
         body: JSON.stringify({
           airlines: ['ALL'], arrivals: [query.destination], cabins: [query.cabin.toUpperCase()],
           currencies: ['USD'], departure_date: { flexibility: '0', when: query.date },
-          departures: [query.origin], max_stops: '5', passengers: String(query.passengers), return_date: null,
+          departures: [query.origin], max_stops: String(maxStops), passengers: String(query.passengers), return_date: null,
         }),
       });
       requireResponse(init, 'application/json');

@@ -36,7 +36,7 @@ const filters = {
 };
 const liveClient = createClient();
 
-export function createServer({ search = liveClient, getToken = credential, offlineOnly = false } = {}) {
+export function createServer({ search = liveClient, getToken = credential, offlineOnly = false, memberStatus } = {}) {
   const server = new McpServer({ name: metadata.name, version: metadata.version });
   function register(id, title, description, schema, run, online = false) {
     server.registerTool(id, {
@@ -72,15 +72,15 @@ export function createServer({ search = liveClient, getToken = credential, offli
   if (offlineOnly) return server;
 
   register('pointme_status', 'Check local point.me setup',
-    'Checks for a dedicated API credential locally. No browser access or network requests.',
-    {}, async () => ({
+    'Check local sign-in or API configuration. Does not verify subscription or search access.',
+    {}, memberStatus ?? (async () => ({
       credentialConfigured: Boolean(await getToken()), accessCheck: 'Local configuration only. No live request was made.',
       localTools: ['plan_search', 'compare_awards'],
       liveRequirements: 'Requires permission from point.me and a compatible API bearer credential. No browser or WAF automation.',
-    }));
+    })));
 
   register('search_awards', 'Search point.me for a one-way trip',
-    'One API search, one date and route at a time. Requires authorized API access. Avoid retries and parallel searches. Cabin is requested, not guaranteed by the fare fields. Verify before transferring points.',
+    'One authorized API search for one date and route, with a maximum number of connections. Cannot access saved programs, balances or account date ranges. Avoid retries and parallel searches. Verify cabin before transferring points.',
     { origin: airport, destination: airport, date, cabin, passengers, ...filters },
     async (args, signal) => {
       if (args.sortBy === 'value' && !args.centsPerPoint) throw new RangeError('Supply centsPerPoint to compare total value.');

@@ -1,5 +1,7 @@
 ![Award Flight Planner • Plan flexible dates and compare fares with your AI](docs/banner.svg)
 
+[Member sign-in prototype](docs/member.md) · **Live subscription access is unverified.**
+
 ## Connect your AI
 
 [**Download the visual guide**](https://github.com/vedadnya/pointme-mcp/releases/latest/download/Award-Flight-Planner.html) · [Read setup steps](docs/setup.md) · [Run locally](docs/technical.md)

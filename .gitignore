@@ -10,3 +10,6 @@ secrets/
 *.local.*
 *.tgz
 coverage/
+
+# Generate installer builds only for a registered, tested app.
+dist/pointme-member.mcpb
