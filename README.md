@@ -1,106 +1,77 @@
-# pointme-mcp
+![Award Flight Planner — compare fares and plan flexible dates with your AI](docs/banner.svg)
 
-Plan flexible award trips and compare fares from any MCP host or a program that can run a command and read JSON. The host chooses the model. No model account, browser, cloud relay, or system credential store is required.
+# Connect Award Flight Planner
 
-**Planning and comparison work immediately after installation.** The experimental live search adapter requires each user's own authorized point.me API access. Its integration tests use simulated responses. A website login alone does not enable live searches.
+Compare the miles and cash for flights you’ve found, or ask for a list of dates and airports to check. These two tools work without a point.me account. **They don’t search live seats or book flights.**
 
-## Quick start
+[Download the standalone visual guide](dist/Award-Flight-Planner.html) · [Get the Claude Desktop installer](dist/pointme-mcp.mcpb) · [Host a connector](docs/hosting.md)
 
-Install Node.js 22.12 or newer with npm. If you received the Git bundle, clone it locally.
+If you downloaded the ZIP, extract it first and double-click **CONNECT.html**. To share just one file, send **Award-Flight-Planner.html** from the dist folder. It contains the desktop installer.
 
-```sh
-git clone pointme-mcp.bundle pointme-mcp
-cd pointme-mcp
-```
+## Choose your AI
 
-If you received the ZIP, extract it and open the `pointme-mcp` directory. For an existing Git checkout, start in the repository root. The same commands work in either case.
+**Claude Desktop** can install the included file directly. **For web apps**, copy the HTTPS address ending in `/mcp` from whoever hosts the planner. If you’re the first person setting it up, [create that address once](docs/hosting.md). Everyone else can use the same address.
 
-```sh
-npm ci --ignore-scripts
-npm run --silent demo
-npm run --silent config
-```
+| AI | Where to start | What to do |
+| :--- | :--- | :--- |
+| <img src="docs/claude.svg" alt="" width="23" align="absmiddle"> **Claude Desktop** | Settings → Desktop app → Manage extensions | In **Advanced settings**, choose **Install Extension** and select [pointme-mcp.mcpb](dist/pointme-mcp.mcpb). [Help](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) |
+| <img src="docs/claude.svg" alt="" width="23" align="absmiddle"> **Claude web** | [Connectors](https://claude.ai/customize/connectors) → + Add | Choose **Add custom connector**, paste the URL, select **No sign-in** and add it. [Help](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) |
+| <img src="docs/chatgpt.svg" alt="" width="23" align="absmiddle"> **ChatGPT** | [Plugins](https://chatgpt.com/plugins) → + | Choose **Add custom MCP server**, fill in the connection details below, review the warning, then **Create as a plugin** and install it. [Help](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) |
+| <img src="docs/grok.svg" alt="" width="23" align="absmiddle"> **Grok** | [Connectors](https://grok.com/connectors) → New Connector | Choose **Custom**, paste the URL and complete setup. [Help](https://docs.grok.com/grok/connectors) |
+| <img src="docs/perplexity.svg" alt="" width="23" align="absmiddle"> **Perplexity** | [Plugins](https://www.perplexity.ai/plugins) → Add custom | Choose **Add MCP connector → Remote**. Use the settings below. Select **Add as plugin** and **Connect** if prompted. [Help](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors) |
+| <img src="docs/gemini.svg" alt="" width="23" align="absmiddle"> **Gemini** | [Connected Apps](https://gemini.google.com/apps) → Custom apps | On the web, select **Add a custom app**. Paste the URL, choose **Next** and follow the prompts. [Help](https://support.google.com/gemini/answer/17209137?hl=en) |
 
-The demo ranks two example fares. At 1.5 cents per mile, Flight B costs an estimated $673 including taxes. Flight A costs $950.80. The final command prints the MCP configuration for this installation. It makes no changes to your other applications.
+### What goes in the setup form?
 
-## Connect a host
-
-### MCP over stdio
-
-Merge the entry under `mcpServers` from the generated configuration into the host's existing MCP settings. For a host with a different configuration format, copy just the command and argument list. The command is the local Node executable. Its single argument is the absolute path to `src/server.mjs`. Set the transport to stdio if prompted. The host starts the process and communicates over stdin and stdout. Regenerate the configuration after moving the checkout or changing the Node executable.
-
-Try asking your model to do either of these tasks.
-
-> Plan one-way business-class award searches from SFO to HND or NRT on October 15, 2027, plus or minus five days. Give me a list of the date and airport combinations.
-
-> Compare 42,500 miles plus $313.30 on Example Air with 44,000 miles plus $13 on Sample Club. Value each mile at 1.5 cents. Which is cheaper for two travelers?
-
-### JSON commands for other systems
-
-The command line uses the same schemas and tool handlers as MCP. It prints one JSON document on success. Errors go to stderr with a nonzero exit code.
-
-```sh
-node src/server.mjs list
-node src/server.mjs call pointme_status
-node src/server.mjs call plan_search examples/plan.json
-node src/server.mjs call compare_awards examples/awards.json
-```
-
-Use `-` for a JSON object supplied over stdin. For example, a Python application can invoke the planner using only the standard library.
-
-```python
-import json
-import subprocess
-
-request = {"origins": ["SFO"], "destinations": ["HND", "NRT"],
-           "date": "2027-10-15", "flexDays": 5, "cabin": "business"}
-result = subprocess.run(
-    ["node", "src/server.mjs", "call", "plan_search", "-"],
-    input=json.dumps(request), capture_output=True, text=True, check=True,
-)
-print(json.loads(result.stdout)["count"])  # 22
-```
-
-For model tool calling, use the names, descriptions and input schemas returned by `list`. Pass validated arguments as JSON on stdin, with a fixed command and argument array. Keep the model's text out of shell commands. When the project is installed as a Node package, the `pointme-mcp` executable accepts the same arguments.
-
-### MCP over local Streamable HTTP
-
-For clients that support custom authorization headers, set `POINTME_MCP_SECRET` through your environment or a secret manager, then run `npm run http`. Use a separate random secret with 32–512 characters drawn from letters, digits and `._~-`. The optional `POINTME_MCP_PORT` sets the port, defaulting to 8787.
-
-Connect to `http://127.0.0.1:8787/mcp` using the header `Authorization: Bearer <local-secret>`. The server accepts stateless MCP POST requests on loopback and rejects browser Origin headers. A remote hosted client cannot reach this loopback address directly. For local desktop clients, stdio avoids the HTTP secret and port configuration.
-
-## Tools
-
-| Tool | Inputs and behavior |
+| Field | Enter or select |
 | --- | --- |
-| `pointme_status` | Checks whether a credential is configured locally. Makes no network request. |
-| `plan_search` | Accepts origin and destination IATA code arrays, ISO date, passenger count, cabin and flexible days on each side. Outputs up to 120 unique combinations, nearest dates first. Codes are checked for format. No availability lookup. |
-| `compare_awards` | Ranks supplied one-way offers by points, cash charges, duration or estimated total value. Use `centsPerPoint` with `sortBy: "value"`. See [the example fares](examples/awards.json). |
-| `search_awards` | Experimental. Searches one route and date via point.me and ranks supported one-way USD fares. Requires compatible API authorization. |
+| Name | **Award Flight Planner** |
+| URL | Copy the **Connector URL** from the hosted guide. It ends in `/mcp`. |
+| Authentication | **None** or **No sign-in** for this shared version |
+| Transport, if asked | **Streamable HTTP** |
+| Network, if asked | **Public** |
 
-Fares and cash charges are per traveler. The output includes whole-party amounts. Optional funding rules describe a bank, airline program, transfer ratio, increment and available balance. For instance, a hypothetical rule with `fromPoints: 1000`, `toMiles: 1250` and `increment: 1000` converts a 44,000-mile award to 36,000 bank points. Each rule must cover the whole party. Without funding rules the prices use airline miles. The server does not infer partner eligibility, bonuses or account balances.
+Only connect a server you trust with the travel details you share. Never enter your point.me password, browser token or cookies.
 
-## Live point.me access
+## Try it in a new chat
 
-[Section 2 of point.me's terms](https://www.point.me/terms-and-conditions/) requires written permission for automated access. Check with point.me for a supported integration and the API contract available to you. This independent implementation follows an observed web-app request format. Compatibility with other point.me APIs is unverified.
+Select **Award Flight Planner** from your AI’s tools. Send this prompt.
 
-Configure **one** of the following on the server process, only for credentials authorized for these endpoints.
+> Use Award Flight Planner to compare Example Air fares for one person. Flight A is 42,500 miles + $313.30 and Flight B is 44,000 miles + $13. Which costs less at 1.5¢ per mile?
 
-| Environment variable | Value |
-| --- | --- |
-| `POINTME_API_TOKEN` | Bearer token without a prefix, supplied by a secret manager. Takes precedence if set, even when empty or invalid. |
-| `POINTME_API_TOKEN_FILE` | Path to a private UTF-8 file up to 16 KiB containing the token. Use an absolute path outside the checkout. The file is read for each request. |
+| Flight | Miles valued at 1.5¢ | Cash | Estimated total |
+| :--- | ---: | ---: | ---: |
+| A | $637.50 | $313.30 | $950.80 |
+| **B** | **$660.00** | **$13.00** | **$673.00** |
 
-Keep API credentials out of prompts, tool arguments, version control and shared configs. Never share browser cookies, session tokens or network logs. Each installation uses its own credentials. The HTTP transport secret is separate.
+**Flight B saves $277.80.** Check that your AI called `compare_awards`. The correct number alone can come from mental arithmetic.
 
-The client sends one POST to `api.point.me/api/initiateSearch`, then a GET to `api.point.me/api/subscribeToSearch`. The observed browser request also included an AWS WAF token. The adapter stops on a browser challenge, denial or rate limit. It does not read browser sessions, generate challenge tokens, follow redirects or retry.
+<details>
+<summary><strong>Try a flexible trip instead</strong></summary>
 
-A browser search confirmed the request fields, event names and a partial fare preview. The adapter treats the most recent SEARCH event as a complete snapshot and waits for COMPLETE with a matching request ID. This assumption and the additional cabin codes and passenger counts still need live API verification. Route labels are local ordinals. Confirm specific flights, cabins, fees and availability before transferring points.
+> Use Award Flight Planner to list dates and airports for a one-way business-class trip from SFO to HND or NRT on October 15, 2027, plus or minus five days.
 
-## Development
+The `plan_search` tool returns **22 combinations** across 11 dates and two airports. Each one is a search to try, with no seat availability implied.
 
-```sh
-npm test
-```
+</details>
 
-The tests use local MCP clients, loopback HTTP and simulated API responses. They require no live credentials. For embedding in Node, import `createServer` from `./src/tools.mjs` and connect it to the transport supplied by your host.
+<details>
+<summary><strong>I don’t see the option to add a connector</strong></summary>
+
+- **ChatGPT** requires an eligible account and permission to create a custom MCP plugin. Check [workspace permissions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+- **Gemini** currently requires an English-language personal account in the US, age 18 or older, with History on. [Check eligibility](https://support.google.com/gemini/answer/17209137?hl=en).
+- **Managed accounts** may require an administrator to add the connector. The desktop installer is unsigned. Review the source and permissions before installation.
+- **Connection failed?** Open the hosted guide to wake the service. Copy the full URL again, including `/mcp`. A local file, a Git link and a localhost address cannot serve as the remote URL.
+
+</details>
+
+<details>
+<summary><strong>I want to run it locally or connect a different AI</strong></summary>
+
+The [developer guide](docs/technical.md) covers standard MCP over stdio, authenticated loopback HTTP, JSON commands, and the separate experimental live adapter. Only the source installation includes that adapter. Its direct live access is unverified and requires compatible point.me authorization.
+
+</details>
+
+---
+
+Independent community project, unaffiliated with point.me or the AI providers. [LobeHub brand icons](docs/ICON-LICENSE.txt) · [Phosphor icons](extension/ICON-LICENSE.txt)

@@ -36,7 +36,7 @@ const filters = {
 };
 const liveClient = createClient();
 
-export function createServer({ search = liveClient, getToken = credential } = {}) {
+export function createServer({ search = liveClient, getToken = credential, offlineOnly = false } = {}) {
   const server = new McpServer({ name: metadata.name, version: metadata.version });
   function register(id, title, description, schema, run, online = false) {
     server.registerTool(id, {
@@ -54,14 +54,6 @@ export function createServer({ search = liveClient, getToken = credential } = {}
     });
   }
 
-  register('pointme_status', 'Check local point.me setup',
-    'Checks for a dedicated API credential locally. No browser access or network requests.',
-    {}, async () => ({
-      credentialConfigured: Boolean(await getToken()), accessCheck: 'Local configuration only. No live request was made.',
-      localTools: ['plan_search', 'compare_awards'],
-      liveRequirements: 'Requires permission from point.me and a compatible API bearer credential. No browser or WAF automation.',
-    }));
-
   register('plan_search', 'Plan flexible award searches',
     'Create a local list of one-way searches across airports and flexible dates. No availability or prices are fetched.',
     { origins: z.array(airport).min(1).max(30), destinations: z.array(airport).min(1).max(30),
@@ -75,6 +67,17 @@ export function createServer({ search = liveClient, getToken = credential } = {}
     'Rank supplied one-way offers, including bank transfers if specified. Use prices per person. No network calls or live verification.',
     { offers: z.array(offer).min(1).max(500), passengers, ...filters },
     ({ offers, ...options }) => ({ source: 'supplied offers', ...rank(offers, options) }));
+
+  // The desktop installer and hosted connector never register account tools.
+  if (offlineOnly) return server;
+
+  register('pointme_status', 'Check local point.me setup',
+    'Checks for a dedicated API credential locally. No browser access or network requests.',
+    {}, async () => ({
+      credentialConfigured: Boolean(await getToken()), accessCheck: 'Local configuration only. No live request was made.',
+      localTools: ['plan_search', 'compare_awards'],
+      liveRequirements: 'Requires permission from point.me and a compatible API bearer credential. No browser or WAF automation.',
+    }));
 
   register('search_awards', 'Search point.me for a one-way trip',
     'One API search, one date and route at a time. Requires authorized API access. Avoid retries and parallel searches. Cabin is requested, not guaranteed by the fare fields. Verify before transferring points.',

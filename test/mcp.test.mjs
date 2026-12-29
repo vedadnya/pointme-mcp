@@ -19,7 +19,7 @@ test('installed stdio process advertises working tools and never searches withou
   await client.connect(transport);
   t.after(() => client.close());
   const tools = (await client.listTools()).tools;
-  assert.deepEqual(tools.map(t => t.name), ['pointme_status', 'plan_search', 'compare_awards', 'search_awards']);
+  assert.deepEqual(tools.map(t => t.name), ['plan_search', 'compare_awards', 'pointme_status', 'search_awards']);
   assert.ok(tools.every(tool => tool.annotations.readOnlyHint && tool.inputSchema.type === 'object'));
   const call = (name, args) => client.callTool({ name, arguments: args });
   assert.equal((await call('pointme_status', {})).structuredContent.credentialConfigured, false);

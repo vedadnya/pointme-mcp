@@ -1,0 +1,12 @@
+# Anonymous planning and comparison only. No point.me credentials needed.
+services:
+  - type: web
+    name: pointme-mcp
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev --ignore-scripts
+    startCommand: node src/hosted.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"

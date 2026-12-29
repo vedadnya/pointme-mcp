@@ -4,22 +4,44 @@
   "version": "0.2.0",
   "type": "module",
   "description": "Read-only award flight tools for MCP hosts and JSON clients",
-  "engines": { "node": ">=22.12.0" },
-  "bin": { "pointme-mcp": "src/server.mjs" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "pointme-mcp": "src/server.mjs"
+  },
   "exports": {
     ".": "./src/tools.mjs",
     "./http": "./src/http.mjs"
   },
-  "files": ["src", "examples", "README.md"],
+  "files": [
+    "src",
+    "examples",
+    "README.md",
+    "docs",
+    "extension/ICON-LICENSE.txt",
+    "CONNECT.html",
+    "dist/pointme-mcp.mcpb",
+    "dist/Award-Flight-Planner.html",
+    "render.yaml"
+  ],
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test",
     "http": "node src/server.mjs --http",
     "config": "node src/server.mjs config",
-    "demo": "node src/server.mjs call compare_awards examples/awards.json"
+    "demo": "node src/server.mjs call compare_awards examples/awards.json",
+    "build:extension": "node scripts/build-extension.mjs",
+    "hosted": "node src/hosted.mjs",
+    "build:guide": "node scripts/build-guide.mjs",
+    "build": "npm run build:extension && npm run build:guide"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4"
   }
 }

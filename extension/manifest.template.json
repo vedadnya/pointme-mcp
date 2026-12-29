@@ -1,0 +1,31 @@
+{
+  "manifest_version": "0.3",
+  "name": "pointme-mcp",
+  "display_name": "Award Flight Planner",
+  "description": "Plan flexible award trips and compare the miles and cash you would spend.",
+  "long_description": "Explore alternate airports and dates, then rank the fares you supply. The two tools run locally without an account. Live award availability and booking are excluded. This is an independent community project.",
+  "author": { "name": "pointme-mcp contributors" },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "plan_search",
+      "description": "List combinations of departure dates and airports to check."
+    },
+    {
+      "name": "compare_awards",
+      "description": "Rank your one-way offers by points, cash, duration or estimated total value."
+    }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=18.0.0" }
+  }
+}

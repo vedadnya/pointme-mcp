@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Award Flight Planner · Connect your AI</title>
+<style>
+:root{--ink:#112f46;--muted:#496174;--green:#006959;--gold:#ffbb57;--line:#d8e1e4;--paper:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f3ef;color:var(--ink);font:16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main,footer{width:min(100% - 64px,1032px);margin:auto}
+main{padding:36px 0 0}
+header{position:relative;overflow:hidden;background:var(--ink);border-radius:18px;padding:34px 44px 38px;color:#fff9ed}
+header img{position:absolute;height:100%;right:0;top:0}
+header div{position:relative;max-width:58%}
+h1,h2,h3,p,ol{margin:0}
+.eyebrow{font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:1.65px;color:var(--green)}
+header .eyebrow{color:var(--gold)}
+h1{font:normal clamp(38px,4.8vw,55px)/1.15 Georgia,serif;letter-spacing:-1.8px;margin:11px 0 9px}
+header p:last-child{color:#deebf1;font-size:17px}
+h2{font-size:24px;letter-spacing:-.65px;line-height:1.25}
+a{color:var(--green);text-underline-offset:3px;font-weight:550}
+button,input,.action{font:inherit}
+button,.action{cursor:pointer;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:transparent;border:0;padding:0;font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #de8a24;outline-offset:4px}
+button:disabled{cursor:default;opacity:.48}
+button img,.action img{width:18px;height:18px}
+[hidden]{display:none!important}
+.choose{margin:28px 0 15px;display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.choose p{font-size:14px;color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:20px}
+nav button{background:#fff;border:1px solid #cbd5d9;border-radius:11px;min-height:64px;padding:10px;font-weight:600;letter-spacing:-.25px}
+nav button img{width:26px;height:26px}
+nav button:hover{background:#f9fffc;border-color:var(--green)}
+nav button[aria-pressed=true]{background:#e7f6f0;color:#004b40;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.ticket{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(275px,1fr);background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #13324307}
+article{padding:30px 34px 28px}
+aside{border-left:2px dashed #c9d7da;padding:33px 30px 28px;background:#f8faf8;position:relative}
+aside:before,aside:after{content:"";position:absolute;left:-13px;width:22px;height:22px;border-radius:50%;background:#f2f3ef;border:1px solid var(--line)}
+aside:before{top:-13px}aside:after{bottom:-13px}
+article h2{margin:5px 0 10px;font-size:26px}
+#mode{font-size:14px;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+#intro,#tip{color:var(--muted);font-size:15px}
+ol{list-style:none;counter-reset:steps;padding:0;margin:21px 0}
+li{counter-increment:steps;position:relative;padding-left:38px;margin-bottom:14px}
+li::before{content:counter(steps);position:absolute;left:0;top:0;border-radius:50%;color:var(--ink);background:#e7eef1;width:25px;text-align:center;font-size:13px;font-weight:700;line-height:25px}
+.buttons{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap}
+.action,.copy{background:var(--ink);color:white;min-height:45px;padding:10px 17px;border-radius:8px;text-decoration:none;font-size:15px}
+.action:hover,.copy:enabled:hover{background:#204e6b}
+.action img,.copy img{filter:brightness(0) invert(1)}
+#tip{margin:16px 0 0}
+.guide-link{display:inline-block;margin-top:15px;font-size:14px}
+.endpoint{margin:18px 0 2px}
+label{font-size:14px;font-weight:650}
+.field{display:flex;gap:7px;margin:5px 0 8px}
+input{width:100%;min-width:0;flex:1;background:white;border:1px solid #a5b7c0;border-radius:8px;padding:8px 12px;color:var(--ink);font:14px/1.4 ui-monospace,Menlo,monospace}
+#context{font-size:14px;line-height:1.42;color:var(--muted)}
+#context[data-error=true]{color:#9e3421}
+summary{font-weight:600;color:var(--green);cursor:pointer;font-size:14px}
+details{margin-top:9px}
+details p{margin:9px 0;color:var(--muted);font-size:14px}
+blockquote{margin:19px 0 18px;font:22px/1.4 Georgia,serif;letter-spacing:-.3px}
+.sample{font-size:15px;color:var(--green);padding:9px 0}
+.answer{border-top:1px solid var(--line);padding-top:18px;margin-top:15px;color:var(--muted);font-size:15px}
+.answer strong{display:block;font-size:19px;color:var(--ink);margin:3px 0 7px}
+.note{display:flex;gap:11px;align-items:flex-start;margin:19px 1px 24px;color:var(--muted);font-size:14px}
+.note img{width:20px;height:20px;flex-shrink:0;margin-top:1px}
+footer{padding:0 0 30px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer a{font-size:13px}
+#feedback{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:10px 20px;background:var(--ink);color:white;border-radius:9px;max-width:90vw;text-align:center}
+@media(max-width:940px){header img{right:-45px;height:86%;top:7%}header div{max-width:63%}article{padding:26px 24px}aside{padding:29px 23px}nav button{gap:6px;font-size:15px}}
+@media(max-width:800px){header{padding:27px 28px}header img{height:65%;top:15%;right:-22px}header p:last-child{font-size:16px}main,footer{width:calc(100% - 36px)}main{padding-top:18px}.ticket{display:block}aside{border-left:0;border-top:2px dashed #c9d7da}aside:before,aside:after{top:-13px}aside:after{left:auto;right:-13px}nav button{flex-direction:column;font-size:14px;min-height:76px}nav{gap:6px}.choose{margin-top:22px;gap:4px}}
+@media(max-width:620px){main,footer{width:calc(100% - 28px)}main{padding-top:14px}header img{display:none}header div{max-width:100%}header{padding:24px 19px}h1{font-size:clamp(28px,8.6vw,39px);letter-spacing:-1.1px}.eyebrow{font-size:11px}header p:last-child{font-size:15px}nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-bottom:14px}nav button{grid-column:span 2;padding:8px 4px;min-height:65px;gap:4px}nav button:nth-last-child(-n+2){grid-column:span 3;flex-direction:row;gap:8px;min-height:49px}nav button img{width:22px;height:22px}article,aside{padding:23px 19px}.choose h2,article h2{font-size:22px}.choose p{font-size:13px}.field{gap:5px}.copy{padding:8px 12px}li{padding-left:33px}.action{width:100%}.buttons{justify-content:center}blockquote{font-size:21px}input{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NTgiIGhlaWdodD0iMjY0IiB2aWV3Qm94PSI2NDIgMCA1NTggMjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+Cjx0aXRsZSBpZD0idGl0bGUiPkF3YXJkIEZsaWdodCBQbGFubmVyPC90aXRsZT4KPGRlc2MgaWQ9ImRlc2MiPkEgZmxpZ2h0IGZyb20gU2FuIEZyYW5jaXNjbyB0byBUb2t5by4gQ29tcGFyZSBhd2FyZHMgYW5kIHBsYW4gZmxleGlibGUgZGF0ZXMgd2l0aCB5b3VyIEFJLjwvZGVzYz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY3V0Ij48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSIyNjQiIHJ4PSIxOSIvPjwvY2xpcFBhdGg+CjxwYXR0ZXJuIGlkPSJkb3RzIiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEuMjUiIGZpbGw9IiNhYWM3Y2UiIG9wYWNpdHk9Ii4yNCIvPjwvcGF0dGVybj4KPC9kZWZzPgo8ZyBjbGlwLXBhdGg9InVybCgjY3V0KSI+CjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjI2NCIgZmlsbD0iIzExMmY0NiIvPgo8cmVjdCB4PSI2OTYiIHdpZHRoPSI1MDQiIGhlaWdodD0iMjY0IiBmaWxsPSJ1cmwoI2RvdHMpIi8+CjxjaXJjbGUgY3g9IjEwNjYiIGN5PSIxMTYiIHI9IjE4MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRlN2ViIiBvcGFjaXR5PSIuMTYiLz4KPGNpcmNsZSBjeD0iMTA2NiIgY3k9IjExNiIgcj0iMTMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNkNGU3ZWIiIG9wYWNpdHk9Ii4yIi8+CjxjaXJjbGUgY3g9IjEwNjYiIGN5PSIxMTYiIHI9IjcxIiBmaWxsPSIjZmZiYjU3Ii8+CjxwYXRoIGQ9Ik03MDIgMTg3IFE4NTAgMCAxMDY2IDExNiIgc3Ryb2tlPSIjZmZmOWVhIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNyA5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KPGNpcmNsZSBjeD0iNzAyIiBjeT0iMTg3IiByPSI3IiBmaWxsPSIjZmZiYjU3Ii8+PGNpcmNsZSBjeD0iMTA2NiIgY3k9IjExNiIgcj0iNyIgZmlsbD0iIzExMmY0NiIvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NjggODEpIHJvdGF0ZSg0Mykgc2NhbGUoLjM3KSB0cmFuc2xhdGUoLTEyOCAtMTI4KSIgZmlsbD0iI2ZmZjhlZCIgc3Ryb2tlPSIjMTEyZjQ2IiBzdHJva2Utd2lkdGg9IjI1IiBwYWludC1vcmRlcj0ic3Ryb2tlIj48cGF0aCBkPSJNMjE1LjUyLDE5Ny4yNmE4LDgsMCwwLDEtMS44Niw4LjM5bC0yNCwyNEE4LDgsMCwwLDEsMTg0LDIzMmE3LjA5LDcuMDksMCwwLDEtLjc5LDAsOCw4LDAsMCwxLTUuODctMy41MmwtNDQuMDctNjYuMTJMMTEyLDE4My41OVYyMDhhOCw4LDAsMCwxLTIuMzQsNS42NXMtMTQsMTQuMDYtMTUuODgsMTUuODhBNy45MSw3LjkxLDAsMCwxLDkxLDIzMS40MWE4LDgsMCwwLDEtMTAuNDEtNC4zNWwtLjA2LS4xNS0xNC43LTM2Ljc2TDI5LDE3NS40MmE4LDgsMCwwLDEtMi42OS0xMy4wOGwxNi0xNkE4LDgsMCwwLDEsNDgsMTQ0SDcyLjRsMjEuMjctMjEuMjdMMjcuNTYsNzguNjVhOCw4LDAsMCwxLTEuMjItMTIuMzJsMjQtMjRhOCw4LDAsMCwxLDguMzktMS44Nmw4NS45NCwzMS4yNUwxNzYuMiw0MC4xOWEyOCwyOCwwLDAsMSwzOS42LDM5LjZsLTMxLjUzLDMxLjUzWiIvPjwvZz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODY4IDgxKSByb3RhdGUoNDMpIHNjYWxlKC4zNykgdHJhbnNsYXRlKC0xMjggLTEyOCkiIGZpbGw9IiNmZmY4ZWQiPjxwYXRoIGQ9Ik0yMTUuNTIsMTk3LjI2YTgsOCwwLDAsMS0xLjg2LDguMzlsLTI0LDI0QTgsOCwwLDAsMSwxODQsMjMyYTcuMDksNy4wOSwwLDAsMS0uNzksMCw4LDgsMCwwLDEtNS44Ny0zLjUybC00NC4wNy02Ni4xMkwxMTIsMTgzLjU5VjIwOGE4LDgsMCwwLDEtMi4zNCw1LjY1cy0xNCwxNC4wNi0xNS44OCwxNS44OEE3LjkxLDcuOTEsMCwwLDEsOTEsMjMxLjQxYTgsOCwwLDAsMS0xMC40MS00LjM1bC0uMDYtLjE1LTE0LjctMzYuNzZMMjksMTc1LjQyYTgsOCwwLDAsMS0yLjY5LTEzLjA4bDE2LTE2QTgsOCwwLDAsMSw0OCwxNDRINzIuNGwyMS4yNy0yMS4yN0wyNy41Niw3OC42NWE4LDgsMCwwLDEtMS4yMi0xMi4zMmwyNC0yNGE4LDgsMCwwLDEsOC4zOS0xLjg2bDg1Ljk0LDMxLjI1TDE3Ni4yLDQwLjE5YTI4LDI4LDAsMCwxLDM5LjYsMzkuNmwtMzEuNTMsMzEuNTNaIi8+PC9nPgo8ZyBmb250LWZhbWlseT0iTWVubG8sIENvbnNvbGFzLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSJib2xkIiBsZXR0ZXItc3BhY2luZz0iMi40Ij4KCjx0ZXh0IHg9IjcwMSIgeT0iMjI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmOGVkIj5TRk88L3RleHQ+Cjx0ZXh0IHg9IjEwNjciIHk9IjE1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzExMmY0NiI+SE5EPC90ZXh0Pgo8L2c+CgoKPC9nPjwvc3ZnPgo=" alt="">
+<div><p class="eyebrow">pointme-mcp &nbsp; / &nbsp; Connection guide</p>
+<h1>Award Flight Planner</h1>
+<p>Compare award fares and plan flexible dates in your AI.</p></div>
+</header>
+<div class="choose"><h2 id="choose-title">Choose your AI</h2><p>Two tools · No point.me sign-in</p></div>
+<nav aria-labelledby="choose-title">
+<button data-app="claude" aria-pressed="true"><img src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjI4IiBzdHlsZT0iZmxleDpub25lO2xpbmUtaGVpZ2h0OjEiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI4IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjx0aXRsZT5DbGF1ZGU8L3RpdGxlPjxwYXRoIGQ9Ik00LjcwOSAxNS45NTVsNC43Mi0yLjY0Ny4wOC0uMjMtLjA4LS4xMjhIOS4ybC0uNzktLjA0OC0yLjY5OC0uMDczLTIuMzM5LS4wOTctMi4yNjYtLjEyMi0uNTcxLS4xMjFMMCAxMS43ODRsLjA1NS0uMzUyLjQ4LS4zMjEuNjg2LjA2IDEuNTIuMTAzIDIuMjc4LjE1OCAxLjY1Mi4wOTcgMi40NDkuMjU1aC4zODlsLjA1NS0uMTU3LS4xMzQtLjA5OC0uMTAzLS4wOTctMi4zNTgtMS41OTYtMi41NTItMS42ODgtMS4zMzYtLjk3Mi0uNzI0LS40OTEtLjM2NC0uNDYyLS4xNTgtMS4wMDguNjU2LS43MjIuODgxLjA2LjIyNS4wNjEuODkzLjY4NiAxLjkwOCAxLjQ3NiAyLjQ5MSAxLjgzMy4zNjUuMzA0LjE0NS0uMTAzLjAxOS0uMDczLS4xNjQtLjI3NC0xLjM1NS0yLjQ0Ni0xLjQ0Ni0yLjQ5LS42NDQtMS4wMzItLjE3LS42MTlhMi45NyAyLjk3IDAgMDEtLjEwNC0uNzI5TDYuMjgzLjEzNCA2LjY5NiAwbC45OTYuMTM0LjQyLjM2NC42MiAxLjQxNCAxLjAwMiAyLjIyOSAxLjU1NSAzLjAzLjQ1Ni44OTguMjQzLjgzMi4wOTEuMjU1aC4xNThWOS4wMWwuMTI4LTEuNzA2LjIzNy0yLjA5NS4yMy0yLjY5NS4wOC0uNzYuMzc2LS45MS43NDctLjQ5Mi41ODQuMjguNDguNjg1LS4wNjcuNDQ0LS4yODYgMS44NTEtLjU1OSAyLjkwMy0uMzY0IDEuOTQyaC4yMTJsLjI0My0uMjQyLjk4NS0xLjMwNiAxLjY1Mi0yLjA2NC43My0uODIuODUtLjkwNC41NDctLjQzMWgxLjAzM2wuNzYgMS4xMjktLjM0IDEuMTY2LTEuMDY0IDEuMzQ3LS44ODEgMS4xNDItMS4yNjQgMS43LS43OSAxLjM2LjA3My4xMS4xODgtLjAyIDIuODU2LS42MDYgMS41NDMtLjI4IDEuODQxLS4zMTUuODMzLjM4OC4wOTEuMzk1LS4zMjguODA3LTEuOTY5LjQ4Ni0yLjMwOS40NjItMy40MzkuODEzLS4wNDIuMDMuMDQ5LjA2MSAxLjU0OS4xNDYuNjYyLjAzNmgxLjYyMmwzLjAyLjIyNS43OS41MjIuNDc0LjYzOC0uMDc5LjQ4NS0xLjIxNS42Mi0xLjY0LS4zODktMy44MjktLjkxLTEuMzEyLS4zMjloLS4xODJ2LjExbDEuMDkzIDEuMDY4IDIuMDA2IDEuODEgMi41MDkgMi4zMy4xMjcuNTc4LS4zMjIuNDU1LS4zNC0uMDQ5LTIuMjA1LTEuNjU3LS44NTEtLjc0Ny0xLjkyNi0xLjYyaC0uMTI4di4xN2wuNDQ0LjY0OSAyLjM0NSAzLjUyMS4xMjIgMS4wOC0uMTcuMzUzLS42MDguMjEzLS42NjgtLjEyMi0xLjM3NC0xLjkyNS0xLjQxNS0yLjE2Ny0xLjE0My0xLjk0My0uMTQuMDgtLjY3NCA3LjI1NC0uMzE2LjM3LS43MjkuMjgtLjYwNy0uNDYxLS4zMjItLjc0Ny4zMjItMS40NzYuMzg5LTEuOTI0LjMxNS0xLjUzLjI4Ni0xLjkuMTctLjYzMi0uMDEyLS4wNDItLjE0LjAxOC0xLjQzNCAxLjk2Ny0yLjE4IDIuOTQ1LTEuNzI2IDEuODQ1LS40MTQuMTY0LS43MTctLjM3LjA2Ny0uNjYyLjQwMS0uNTg5IDIuMzg4LTMuMDM2IDEuNDQtMS44ODIuOTMtMS4wODYtLjAwNi0uMTU4aC0uMDU1TDQuMTMyIDE4LjU2bC0xLjEzLjE0Ni0uNDg3LS40NTYuMDYxLS43NDYuMjMxLS4yNDMgMS45MDgtMS4zMTItLjAwNi4wMDZ6IiBmaWxsPSIjRDk3NzU3IiBmaWxsLXJ1bGU9Im5vbnplcm8iPjwvcGF0aD48L3N2Zz4K" alt="">Claude</button>
+<button data-app="chatgpt" aria-pressed="false"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMTQyZTQyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGhlaWdodD0iMjgiIHN0eWxlPSJmbGV4Om5vbmU7bGluZS1oZWlnaHQ6MSIgdmlld0JveD0iMCAwIDI0IDI0IiB3aWR0aD0iMjgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPk9wZW5BSTwvdGl0bGU+PHBhdGggZD0iTTkuMjA1IDguNjU4di0yLjI2YzAtLjE5LjA3Mi0uMzMzLjIzOC0uNDI4bDQuNTQzLTIuNjE2Yy42MTktLjM1NyAxLjM1Ni0uNTIzIDIuMTE3LS41MjMgMi44NTQgMCA0LjY2MiAyLjIxMiA0LjY2MiA0LjU2NiAwIC4xNjcgMCAuMzU3LS4wMjQuNTQ3bC00LjcxLTIuNzU5YS43OTcuNzk3IDAgMDAtLjg1NiAwbC01Ljk3IDMuNDczem0xMC42MDkgOC44VjEyLjA2YzAtLjMzMy0uMTQzLS41Ny0uNDI5LS43MzdsLTUuOTctMy40NzMgMS45NS0xLjExOGEuNDMzLjQzMyAwIDAxLjQ3NiAwbDQuNTQzIDIuNjE3YzEuMzA5Ljc2IDIuMTg5IDIuMzc4IDIuMTg5IDMuOTQ4IDAgMS44MDgtMS4wNyAzLjQ3My0yLjc2IDQuMTYzek03LjgwMiAxMi43MDNsLTEuOTUtMS4xNDJjLS4xNjctLjA5NS0uMjM5LS4yMzgtLjIzOS0uNDI4VjUuODk5YzAtMi41NDUgMS45NS00LjQ3MiA0LjU5MS00LjQ3MiAxIDAgMS45MjcuMzMzIDIuNzEyLjkyOEw4LjIzIDUuMDY3Yy0uMjg1LjE2Ni0uNDI4LjQwNC0uNDI4LjczN3Y2Ljg5OHpNMTIgMTUuMTI4bC0yLjc5NS0xLjU3di0zLjMzTDEyIDguNjU4bDIuNzk1IDEuNTd2My4zM0wxMiAxNS4xMjh6bTEuNzk2IDcuMjNjLTEgMC0xLjkyNy0uMzMyLTIuNzEyLS45MjdsNC42ODYtMi43MTJjLjI4NS0uMTY2LjQyOC0uNDA0LjQyOC0uNzM3di02Ljg5OGwxLjk3NCAxLjE0MmMuMTY3LjA5NS4yMzguMjM4LjIzOC40Mjh2NS4yMzNjMCAyLjU0NS0xLjk3NCA0LjQ3Mi00LjYxNCA0LjQ3MnptLTUuNjM3LTUuMzAzbC00LjU0NC0yLjYxN2MtMS4zMDgtLjc2MS0yLjE4OC0yLjM3OC0yLjE4OC0zLjk0OEE0LjQ4MiA0LjQ4MiAwIDAxNC4yMSA2LjMyN3Y1LjQyM2MwIC4zMzMuMTQzLjU3MS40MjguNzM4bDUuOTQ3IDMuNDQ5LTEuOTUgMS4xMThhLjQzMi40MzIgMCAwMS0uNDc2IDB6bS0uMjYyIDMuOWMtMi42ODggMC00LjY2Mi0yLjAyMS00LjY2Mi00LjUxOSAwLS4xOS4wMjQtLjM4LjA0Ny0uNTdsNC42ODYgMi43MWMuMjg2LjE2Ny41NzEuMTY3Ljg1NiAwbDUuOTctMy40NDh2Mi4yNmMwIC4xOS0uMDcuMzMzLS4yMzcuNDI4bC00LjU0MyAyLjYxNmMtLjYxOS4zNTctMS4zNTYuNTIzLTIuMTE3LjUyM3ptNS44OTkgMi44M2E1Ljk0NyA1Ljk0NyAwIDAwNS44MjctNC43NTZDMjIuMjg3IDE4LjMzOSAyNCAxNS44NCAyNCAxMy4yOTZjMC0xLjY2NS0uNzEzLTMuMjgyLTEuOTk4LTQuNDQ4LjExOS0uNS4xOS0uOTk5LjE5LTEuNDk4IDAtMy40MDEtMi43NTktNS45NDctNS45NDYtNS45NDctLjY0MiAwLTEuMjYuMDk1LTEuODguMzFBNS45NjIgNS45NjIgMCAwMDEwLjIwNSAwYTUuOTQ3IDUuOTQ3IDAgMDAtNS44MjcgNC43NTdDMS43MTMgNS40NDcgMCA3Ljk0NSAwIDEwLjQ5YzAgMS42NjYuNzEzIDMuMjgzIDEuOTk4IDQuNDQ4LS4xMTkuNS0uMTkgMS0uMTkgMS40OTkgMCAzLjQwMSAyLjc1OSA1Ljk0NiA1Ljk0NiA1Ljk0Ni42NDIgMCAxLjI2LS4wOTUgMS44OC0uMzA5YTUuOTYgNS45NiAwIDAwNC4xNjIgMS43MTN6Ij48L3BhdGg+PC9zdmc+Cg==" alt="">ChatGPT</button>
+<button data-app="grok" aria-pressed="false"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMTQyZTQyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGhlaWdodD0iMjgiIHN0eWxlPSJmbGV4Om5vbmU7bGluZS1oZWlnaHQ6MSIgdmlld0JveD0iMCAwIDI0IDI0IiB3aWR0aD0iMjgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkdyb2s8L3RpdGxlPjxwYXRoIGQ9Ik05LjI3IDE1LjI5bDcuOTc4LTUuODk3Yy4zOTEtLjI5Ljk1LS4xNzcgMS4xMzcuMjcyLjk4IDIuMzY5LjU0MiA1LjIxNS0xLjQxIDcuMTY5LTEuOTUxIDEuOTU0LTQuNjY3IDIuMzgyLTcuMTQ5IDEuNDA2bC0yLjcxMSAxLjI1N2MzLjg4OSAyLjY2MSA4LjYxMSAyLjAwMyAxMS41NjItLjk1MyAyLjM0MS0yLjM0NCAzLjA2Ni01LjUzOSAyLjM4OC04LjQybC4wMDYuMDA3Yy0uOTgzLTQuMjMyLjI0Mi01LjkyNCAyLjc1LTkuMzgzLjA2LS4wODIuMTItLjE2NC4xNzktLjI0OGwtMy4zMDEgMy4zMDV2LS4wMUw5LjI2NyAxNS4yOTJNNy42MjMgMTYuNzIzYy0yLjc5Mi0yLjY3LTIuMzEtNi44MDEuMDcxLTkuMTg0IDEuNzYxLTEuNzYzIDQuNjQ3LTIuNDgzIDcuMTY2LTEuNDI1bDIuNzA1LTEuMjVhNy44MDggNy44MDggMCAwMC0xLjgyOS0xQTguOTc1IDguOTc1IDAgMDA1Ljk4NCA1LjgzYy0yLjUzMyAyLjUzNi0zLjMzIDYuNDM2LTEuOTYyIDkuNzY0IDEuMDIyIDIuNDg3LS42NTMgNC4yNDYtMi4zNCA2LjAyMi0uNTk5LjYzLTEuMTk5IDEuMjU5LTEuNjgyIDEuOTI1bDcuNjItNi44MTUiPjwvcGF0aD48L3N2Zz4K" alt="">Grok</button>
+<button data-app="perplexity" aria-pressed="false"><img src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjI4IiBzdHlsZT0iZmxleDpub25lO2xpbmUtaGVpZ2h0OjEiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI4IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjx0aXRsZT5QZXJwbGV4aXR5PC90aXRsZT48cGF0aCBkPSJNMTkuNzg1IDB2Ny4yNzJIMjIuNVYxNy42MmgtMi45MzVWMjRsLTcuMDM3LTYuMTk0djYuMTQ1aC0xLjA5MXYtNi4xNTJMNC4zOTIgMjR2LTYuNDY1SDEuNVY3LjE4OGgyLjg4NFYwbDcuMDUzIDYuNDk0Vi4xOWgxLjA5djYuNDlMMTkuNzg2IDB6bS03LjI1NyA5LjA0NHY3LjMxOWw1Ljk0NiA1LjIzNFYxNC40NGwtNS45NDYtNS4zOTd6bS0xLjA5OS0uMDhsLTUuOTQ2IDUuMzk4djcuMjM1bDUuOTQ2LTUuMjM0VjguOTY1em04LjEzNiA3LjU4aDEuODQ0VjguMzQ5SDEzLjQ2bDYuMTA1IDUuNTR2Mi42NTV6bS04Ljk4Mi04LjI4SDIuNTl2OC4xOTVoMS44di0yLjU3Nmw2LjE5Mi01LjYyek01LjQ3NSAyLjQ3NnY0LjcxaDUuMTE1bC01LjExNS00Ljcxem0xMy4yMTkgMGwtNS4xMTUgNC43MWg1LjExNXYtNC43MXoiIGZpbGw9IiMyMkI4Q0QiIGZpbGwtcnVsZT0ibm9uemVybyI+PC9wYXRoPjwvc3ZnPgo=" alt="">Perplexity</button>
+<button data-app="gemini" aria-pressed="false"><img src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjI4IiBzdHlsZT0iZmxleDpub25lO2xpbmUtaGVpZ2h0OjEiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI4IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjx0aXRsZT5HZW1pbmk8L3RpdGxlPjxwYXRoIGQ9Ik0yMC42MTYgMTAuODM1YTE0LjE0NyAxNC4xNDcgMCAwMS00LjQ1LTMuMDAxIDE0LjExMSAxNC4xMTEgMCAwMS0zLjY3OC02LjQ1Mi41MDMuNTAzIDAgMDAtLjk3NSAwIDE0LjEzNCAxNC4xMzQgMCAwMS0zLjY3OSA2LjQ1MiAxNC4xNTUgMTQuMTU1IDAgMDEtNC40NSAzLjAwMWMtLjY1LjI4LTEuMzE4LjUwNS0yLjAwMi42NzhhLjUwMi41MDIgMCAwMDAgLjk3NWMuNjg0LjE3MiAxLjM1LjM5NyAyLjAwMi42NzdhMTQuMTQ3IDE0LjE0NyAwIDAxNC40NSAzLjAwMSAxNC4xMTIgMTQuMTEyIDAgMDEzLjY3OSA2LjQ1My41MDIuNTAyIDAgMDAuOTc1IDBjLjE3Mi0uNjg1LjM5Ny0xLjM1MS42NzctMi4wMDNhMTQuMTQ1IDE0LjE0NSAwIDAxMy4wMDEtNC40NSAxNC4xMTMgMTQuMTEzIDAgMDE2LjQ1My0zLjY3OC41MDMuNTAzIDAgMDAwLS45NzUgMTMuMjQ1IDEzLjI0NSAwIDAxLTIuMDAzLS42Nzh6IiBmaWxsPSIjMzE4NkZGIj48L3BhdGg+PHBhdGggZD0iTTIwLjYxNiAxMC44MzVhMTQuMTQ3IDE0LjE0NyAwIDAxLTQuNDUtMy4wMDEgMTQuMTExIDE0LjExMSAwIDAxLTMuNjc4LTYuNDUyLjUwMy41MDMgMCAwMC0uOTc1IDAgMTQuMTM0IDE0LjEzNCAwIDAxLTMuNjc5IDYuNDUyIDE0LjE1NSAxNC4xNTUgMCAwMS00LjQ1IDMuMDAxYy0uNjUuMjgtMS4zMTguNTA1LTIuMDAyLjY3OGEuNTAyLjUwMiAwIDAwMCAuOTc1Yy42ODQuMTcyIDEuMzUuMzk3IDIuMDAyLjY3N2ExNC4xNDcgMTQuMTQ3IDAgMDE0LjQ1IDMuMDAxIDE0LjExMiAxNC4xMTIgMCAwMTMuNjc5IDYuNDUzLjUwMi41MDIgMCAwMC45NzUgMGMuMTcyLS42ODUuMzk3LTEuMzUxLjY3Ny0yLjAwM2ExNC4xNDUgMTQuMTQ1IDAgMDEzLjAwMS00LjQ1IDE0LjExMyAxNC4xMTMgMCAwMTYuNDUzLTMuNjc4LjUwMy41MDMgMCAwMDAtLjk3NSAxMy4yNDUgMTMuMjQ1IDAgMDEtMi4wMDMtLjY3OHoiIGZpbGw9InVybCgjbG9iZS1pY29ucy1nZW1pbmktMC1fUl8wXykiPjwvcGF0aD48cGF0aCBkPSJNMjAuNjE2IDEwLjgzNWExNC4xNDcgMTQuMTQ3IDAgMDEtNC40NS0zLjAwMSAxNC4xMTEgMTQuMTExIDAgMDEtMy42NzgtNi40NTIuNTAzLjUwMyAwIDAwLS45NzUgMCAxNC4xMzQgMTQuMTM0IDAgMDEtMy42NzkgNi40NTIgMTQuMTU1IDE0LjE1NSAwIDAxLTQuNDUgMy4wMDFjLS42NS4yOC0xLjMxOC41MDUtMi4wMDIuNjc4YS41MDIuNTAyIDAgMDAwIC45NzVjLjY4NC4xNzIgMS4zNS4zOTcgMi4wMDIuNjc3YTE0LjE0NyAxNC4xNDcgMCAwMTQuNDUgMy4wMDEgMTQuMTEyIDE0LjExMiAwIDAxMy42NzkgNi40NTMuNTAyLjUwMiAwIDAwLjk3NSAwYy4xNzItLjY4NS4zOTctMS4zNTEuNjc3LTIuMDAzYTE0LjE0NSAxNC4xNDUgMCAwMTMuMDAxLTQuNDUgMTQuMTEzIDE0LjExMyAwIDAxNi40NTMtMy42NzguNTAzLjUwMyAwIDAwMC0uOTc1IDEzLjI0NSAxMy4yNDUgMCAwMS0yLjAwMy0uNjc4eiIgZmlsbD0idXJsKCNsb2JlLWljb25zLWdlbWluaS0xLV9SXzBfKSI+PC9wYXRoPjxwYXRoIGQ9Ik0yMC42MTYgMTAuODM1YTE0LjE0NyAxNC4xNDcgMCAwMS00LjQ1LTMuMDAxIDE0LjExMSAxNC4xMTEgMCAwMS0zLjY3OC02LjQ1Mi41MDMuNTAzIDAgMDAtLjk3NSAwIDE0LjEzNCAxNC4xMzQgMCAwMS0zLjY3OSA2LjQ1MiAxNC4xNTUgMTQuMTU1IDAgMDEtNC40NSAzLjAwMWMtLjY1LjI4LTEuMzE4LjUwNS0yLjAwMi42NzhhLjUwMi41MDIgMCAwMDAgLjk3NWMuNjg0LjE3MiAxLjM1LjM5NyAyLjAwMi42NzdhMTQuMTQ3IDE0LjE0NyAwIDAxNC40NSAzLjAwMSAxNC4xMTIgMTQuMTEyIDAgMDEzLjY3OSA2LjQ1My41MDIuNTAyIDAgMDAuOTc1IDBjLjE3Mi0uNjg1LjM5Ny0xLjM1MS42NzctMi4wMDNhMTQuMTQ1IDE0LjE0NSAwIDAxMy4wMDEtNC40NSAxNC4xMTMgMTQuMTEzIDAgMDE2LjQ1My0zLjY3OC41MDMuNTAzIDAgMDAwLS45NzUgMTMuMjQ1IDEzLjI0NSAwIDAxLTIuMDAzLS42Nzh6IiBmaWxsPSJ1cmwoI2xvYmUtaWNvbnMtZ2VtaW5pLTItX1JfMF8pIj48L3BhdGg+PGRlZnM+PGxpbmVhckdyYWRpZW50IGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0ibG9iZS1pY29ucy1nZW1pbmktMC1fUl8wXyIgeDE9IjciIHgyPSIxMSIgeTE9IjE1LjUiIHkyPSIxMiI+PHN0b3Agc3RvcC1jb2xvcj0iIzA4Qjk2MiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA4Qjk2MiIgc3RvcC1vcGFjaXR5PSIwIj48L3N0b3A+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWdlbWluaS0xLV9SXzBfIiB4MT0iOCIgeDI9IjExLjUiIHkxPSI1LjUiIHkyPSIxMSI+PHN0b3Agc3RvcC1jb2xvcj0iI0Y5NDU0MyI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y5NDU0MyIgc3RvcC1vcGFjaXR5PSIwIj48L3N0b3A+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWdlbWluaS0yLV9SXzBfIiB4MT0iMy41IiB4Mj0iMTcuNSIgeTE9IjEzLjUiIHkyPSIxMiI+PHN0b3Agc3RvcC1jb2xvcj0iI0ZBQkMxMiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iLjQ2IiBzdG9wLWNvbG9yPSIjRkFCQzEyIiBzdG9wLW9wYWNpdHk9IjAiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48L3N2Zz4K" alt="">Gemini</button>
+</nav>
+<noscript>Enable JavaScript to select your AI or follow the steps in README.md.</noscript>
+<div class="ticket">
+<article>
+<p id="kind" class="eyebrow"></p>
+<h2 id="heading" aria-live="polite"></h2>
+<p id="intro"></p>
+<div class="endpoint" id="remote">
+<label for="url">Connector URL</label>
+<div class="field"><input id="url" type="url" placeholder="Paste your HTTPS link" spellcheck="false" autocomplete="off" aria-describedby="context">
+<button class="copy" id="copy" disabled><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMDA2OTU5Ij48cGF0aCBkPSJNMjE2LDMySDg4YTgsOCwwLDAsMC04LDhWODBINDBhOCw4LDAsMCwwLTgsOFYyMTZhOCw4LDAsMCwwLDgsOEgxNjhhOCw4LDAsMCwwLDgtOFYxNzZoNDBhOCw4LDAsMCwwLDgtOFY0MEE4LDgsMCwwLDAsMjE2LDMyWk0xNjAsMjA4SDQ4Vjk2SDE2MFptNDgtNDhIMTc2Vjg4YTgsOCwwLDAsMC04LThIOTZWNDhIMjA4WiIvPjwvc3ZnPg==" alt="">Copy</button></div>
+<p id="context"></p>
+<details id="help"><summary>I don’t have a URL yet</summary>
+<p>Ask the person sharing the planner for their HTTPS link ending in <b>/mcp</b>. It works across all five web apps. A ZIP file or a repository link won’t connect.</p>
+<p>If you own the project, deploy the included <b>render.yaml</b> from your Git repository using <a href="https://dashboard.render.com/" target="_blank" rel="noreferrer">Render → New → Blueprint</a>. Review the service and plan before deploying. Open the assigned site to copy your link. Only the planning and comparison tools will be public.</p>
+</details>
+</div>
+<ol id="steps"></ol>
+<div class="buttons">
+<a id="action" class="action" rel="noreferrer" target="_blank"><span></span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMDA2OTU5Ij48cGF0aCBkPSJNMjAwLDY0VjE2OGE4LDgsMCwwLDEtMTYsMFY4My4zMUw2OS42NiwxOTcuNjZhOCw4LDAsMCwxLTExLjMyLTExLjMyTDE3Mi42OSw3Mkg4OGE4LDgsMCwwLDEsMC0xNkgxOTJBOCw4LDAsMCwxLDIwMCw2NFoiLz48L3N2Zz4=" alt=""></a>
+<button id="mode" hidden></button></div>
+<p id="tip"></p>
+<a id="docs" class="guide-link" rel="noreferrer" target="_blank"></a>
+</article>
+<aside>
+<p class="eyebrow">Try it in a new chat</p>
+<blockquote id="prompt">Use Award Flight Planner to compare Example Air fares for one person. Flight A is 42,500 miles + $313.30 and Flight B is 44,000 miles + $13. Which costs less at 1.5¢ per mile?</blockquote>
+<button class="sample" id="sample"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMDA2OTU5Ij48cGF0aCBkPSJNMjE2LDMySDg4YTgsOCwwLDAsMC04LDhWODBINDBhOCw4LDAsMCwwLTgsOFYyMTZhOCw4LDAsMCwwLDgsOEgxNjhhOCw4LDAsMCwwLDgtOFYxNzZoNDBhOCw4LDAsMCwwLDgtOFY0MEE4LDgsMCwwLDAsMjE2LDMyWk0xNjAsMjA4SDQ4Vjk2SDE2MFptNDgtNDhIMTc2Vjg4YTgsOCwwLDAsMC04LThIOTZWNDhIMjA4WiIvPjwvc3ZnPg==" alt="">Copy test prompt</button>
+<div class="answer">Expected result<strong>Flight B saves $277.80</strong>$673.00 vs. $950.80 including taxes. Check that your AI used the <b>compare_awards</b> tool.</div>
+</aside>
+</div>
+<div class="note"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMDA2OTU5Ij48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptMCwxOTJhODgsODgsMCwxLDEsODgtODhBODguMSw4OC4xLDAsMCwxLDEyOCwyMTZabTE2LTQwYTgsOCwwLDAsMS04LDgsMTYsMTYsMCwwLDEtMTYtMTZWMTI4YTgsOCwwLDAsMSwwLTE2LDE2LDE2LDAsMCwxLDE2LDE2djQwQTgsOCwwLDAsMSwxNDQsMTc2Wk0xMTIsODRhMTIsMTIsMCwxLDEsMTIsMTJBMTIsMTIsMCwwLDEsMTEyLDg0WiIvPjwvc3ZnPg==" alt=""><p><b>What you’re connecting.</b> These two tools compare fares you supply and list dates and airports to check. They can’t read your point.me account, check live seats or book flights. Only use a host you trust with your trip details.</p></div>
+</main>
+<footer><span>Independent community project · Unaffiliated with point.me</span><a href="https://www.point.me/" target="_blank" rel="noreferrer">Visit point.me ↗</a></footer>
+<div role="status" id="feedback" hidden></div>
+<script>
+const apps = {
+  desktop: {
+    title:'Install in Claude Desktop', kind:'Local extension · Mac & Windows',
+    intro:'Use the included extension on your computer. No hosting or terminal needed.',
+    steps:['Save the <b>pointme-mcp.mcpb</b> file using the button below.',
+      'In Claude, open <b>Settings → Desktop app</b>. Next to <b>Extensions</b>, choose <b>Manage</b>.',
+      'Choose <b>Advanced settings → Install Extension</b>. Select the file, review its permissions and install it.'],
+    action:'Save Claude extension', link:'dist/pointme-mcp.mcpb',
+    tip:'This extension is unsigned. If your organization blocks it, ask your admin or use the web connector.',
+    docs:'https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop'
+  },
+  claude: {
+    title:'Connect to Claude', intro:'Use a remote connector on Claude web or desktop.',
+    steps:['Open <b>Connectors → + Add → Add custom connector</b>.',
+      'Paste the connector URL and click <b>Continue</b>. Name it <b>Award Flight Planner</b>.',
+      'Choose <b>No sign-in</b> and click <b>Add</b>. Enable it in a new conversation.'],
+    action:'Open Claude connectors', link:'https://claude.ai/customize/connectors',
+    tip:'On Team and Enterprise plans, an organization owner adds the connector first.',
+    docs:'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp'
+  },
+  chatgpt: {
+    title:'Connect to ChatGPT', intro:'Use ChatGPT on the web with permission to create custom MCP plugins.',
+    steps:['Open <b>Plugins → + → Add custom MCP server</b>.',
+      'Name it <b>Award Flight Planner</b>. Paste the URL under <b>Connection</b> and choose no authentication.',
+      'Review the warning and choose <b>Create as a plugin</b>. Check the two tools, install it and select it with <b>@</b> in a new chat.'],
+    action:'Open ChatGPT plugins', link:'https://chatgpt.com/plugins',
+    tip:'Missing the Add option? Availability depends on your plan and workspace permissions. Ask your workspace admin.',
+    docs:'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt'
+  },
+  grok: {
+    title:'Connect to Grok', intro:'Add the planner as a custom connector on Grok.',
+    steps:['Open <b>Connectors → New Connector</b>.',
+      'Choose <b>Custom</b> and paste the URL. Use <b>Award Flight Planner</b> if a name is requested.',
+      'Complete setup without sign-in. Select the connector in your chat tools.'],
+    action:'Open Grok connectors',link:'https://grok.com/connectors',
+    tip:'Business and Enterprise users need a team admin to make this connector available.',
+    docs:'https://docs.grok.com/grok/connectors'
+  },
+  perplexity: {
+    title:'Connect to Perplexity', intro:'Use a remote MCP connector in Perplexity Plugins.',
+    steps:['Open <b>Plugins → Add custom → Add MCP connector → Remote</b>.',
+      'Name it <b>Award Flight Planner</b> and paste the URL. Under <b>Advanced</b>, select <b>None</b> for authentication, <b>Streamable HTTP</b> for transport and <b>Public</b> for network access.',
+      'Review the notice, then choose <b>Add as plugin</b> or <b>Add</b>. Select <b>Connect</b> if prompted.'],
+    action:'Open Perplexity plugins',link:'https://www.perplexity.ai/plugins',
+    tip:'If your organization restricts custom plugins, ask an admin to add it for you.',
+    docs:'https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors'
+  },
+  gemini: {
+    title:'Connect to Gemini', intro:'Start on the web. After setup, you can also use the app on mobile.',
+    steps:['Open <b>Settings → Connected Apps</b>. It may be under <b>Personal Intelligence</b>.',
+      'Under <b>Custom apps</b>, choose <b>Add a custom app</b> and enter the connector URL.',
+      'Click <b>Next</b>, review access and follow the prompts. In a new chat, type <b>@</b> to select the app.'],
+    action:'Open Gemini apps',link:'https://gemini.google.com/apps',
+    tip:'Google currently requires a personal account, age 18+, US location, English and History turned on.',
+    docs:'https://support.google.com/gemini/answer/17209137?hl=en'
+  }
+};
+const $=id=>document.getElementById(id);
+const offline=location.protocol==='file:' || apps.desktop.link.startsWith('data:');
+const hosted=!offline && location.protocol==='https:' && location.pathname==='/';
+const url=$('url');
+let local=offline, timer;
+function show(app){
+  const name=app==='claude'&&local?'desktop':app;
+  const item=apps[name];
+  const desktop=name==='desktop';
+  for(const btn of document.querySelectorAll('[data-app]'))btn.setAttribute('aria-pressed',String(btn.dataset.app===app));
+  $('kind').textContent=item.kind||'Web connector · HTTPS';
+  $('heading').textContent=item.title;
+  $('intro').textContent=item.intro;
+  $('remote').hidden=desktop;
+  $('steps').innerHTML=item.steps.map(s=>'<li>'+s+'</li>').join('');
+  const action=$('action');
+  action.querySelector('span').textContent=item.action;
+  action.href=item.link;
+  if(desktop) action.download='pointme-mcp.mcpb';
+  else action.removeAttribute('download');
+  $('mode').hidden=app!=='claude'||!offline;
+  $('mode').textContent=desktop?'Use Claude web':'Use desktop installer';
+  $('tip').textContent=item.tip;
+  $('docs').textContent='Official '+(desktop?'Claude Desktop':document.querySelector('[data-app="'+app+'"]').textContent)+' instructions ↗';
+  $('docs').href=item.docs;
+}
+function update(){
+  let endpoint='';
+  const value=url.value.trim();
+  if(value)try{
+    const u=new URL(value);
+    if(u.protocol==='https:' && /^[a-z0-9.-]+\.[a-z]{2,63}$/i.test(u.hostname) && !u.username && !u.password && !u.search && !u.hash && ['/', '/mcp', '/mcp/'].includes(u.pathname))endpoint=u.origin+'/mcp';
+  }catch{}
+  $('copy').disabled=!endpoint;
+  const context=$('context');
+  context.dataset.error=String(!!value&&!endpoint);
+  context.textContent=endpoint?'Use this address in your AI. No API key required.':value?'Use an HTTPS site or /mcp link without credentials or extra parameters.':'Use the hosted planner link from the person who shared this guide.';
+  $('help').hidden=!!endpoint;
+  return endpoint;
+}
+function report(message){
+  clearTimeout(timer);$('feedback').textContent=message;$('feedback').hidden=false;
+  timer=setTimeout(()=>{$('feedback').hidden=true},2600);
+}
+async function copy(text,label,el){
+  if(!text)return;
+  try{
+    await navigator.clipboard.writeText(text);
+    report(label+' copied');
+  }catch{
+    if(el.select)el.select();
+    else{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+    report('Text selected. Use your device’s Copy command.');
+  }
+}
+$('mode').onclick=()=>{local=!local;show('claude')};
+for(const btn of document.querySelectorAll('[data-app]'))btn.onclick=()=>show(btn.dataset.app);
+if(hosted){url.value=location.origin+'/mcp';url.readOnly=true}
+url.oninput=update;
+url.onchange=()=>{const e=update();if(e)url.value=e};
+$('copy').onclick=()=>{const e=update();if(e)url.value=e;copy(e,'Connector URL',url)};
+$('sample').onclick=()=>copy($('prompt').textContent,'Test prompt',$('prompt'));
+update();show('claude');
+</script>
+</body>
+<!-- Icons by Phosphor Icons and LobeHub.
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</html>
