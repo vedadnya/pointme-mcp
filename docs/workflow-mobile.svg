@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="324" viewBox="0 0 400 324" role="img" aria-labelledby="title desc">
+  <title id="title">How Award Flight Planner works</title>
+  <desc id="desc">You ask your AI. It calls the MCP server to plan dates or compare fares, then returns the results in chat.</desc>
+  <rect width="400" height="324" rx="16" fill="#f1eeff"/>
+  <g stroke="#694ee1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" fill="none">
+    <path d="M200 57v30m-6-6 6 6 6-6"/>
+    <path d="M200 134v7q0 8-8 8h-84q-8 0-8 8v8m-6-6 6 6 6-6"/>
+    <path d="M200 134v7q0 8 8 8h84q8 0 8 8v8m-6-6 6 6 6-6"/>
+    <path d="M100 234v8q0 8 8 8h84q8 0 8 8v6m-6-6 6 6 6-6"/>
+    <path d="M300 234v8q0 8-8 8h-84q-8 0-8 8v6"/>
+  </g>
+  <g fill="#fff" stroke="#c0b1ff" stroke-width="1.5">
+    <rect x="90" y="15" width="220" height="42" rx="11"/>
+    <rect x="12" y="170" width="176" height="65" rx="11"/>
+    <rect x="212" y="170" width="176" height="65" rx="11"/>
+  </g>
+  <rect x="90" y="92" width="220" height="42" rx="11" fill="#694ee1"/>
+  <rect x="90" y="269" width="220" height="42" rx="11" fill="#2de9a6"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#230d43" text-anchor="middle" font-size="19" font-weight="700">
+    <text x="200" y="43">You ask</text>
+    <text x="200" y="120" fill="#fff">AI calls MCP</text>
+    <text x="100" y="197">Plan a trip</text>
+    <text x="300" y="197">Compare fares</text>
+    <text x="200" y="297">AI replies in chat</text>
+    <g font-weight="400" font-size="16">
+      <text x="100" y="218">Dates and airports</text>
+      <text x="300" y="218">Miles and fees</text>
+    </g>
+  </g>
+</svg>

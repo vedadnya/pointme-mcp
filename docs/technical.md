@@ -1,19 +1,19 @@
 # Developer guide
 
-[Connection guide](../README.md) · [Hosting instructions](hosting.md)
+[Overview](../README.md) · [Connection guide](setup.md) · [Hosting instructions](hosting.md)
 
 These instructions cover the source installation. The hosted connector and desktop installer expose only the planner and comparison tools.
 
 ## Quick start
 
-Install Node.js 22.12 or newer with npm. If you received the Git bundle, clone it locally.
+Install Node.js 22.12 or newer with npm, then clone the repository.
 
 ```sh
-git clone pointme-mcp.bundle pointme-mcp
+git clone https://github.com/vedadnya/pointme-mcp.git
 cd pointme-mcp
 ```
 
-If you received the ZIP, extract it and open the `pointme-mcp` directory. For an existing Git checkout, start in the repository root. The same commands work in either case.
+For a Git bundle, replace the clone command with `git clone pointme-mcp.bundle pointme-mcp`. For a ZIP, extract it and open the project directory. Run these commands from the project root.
 
 ```sh
 npm ci --ignore-scripts

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240" role="img" aria-labelledby="title desc">
+  <title id="title">How Award Flight Planner works</title>
+  <desc id="desc">Your AI passes your trip details to the MCP server. It lists dates and airports or compares the miles and fees you supply. Your AI shows the results in chat.</desc>
+  <rect width="1000" height="240" rx="20" fill="#f1eeff"/>
+  <g stroke="#694ee1" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M196 120h59m-9-9 9 9-9 9"/>
+    <path d="M431 120h20q16 0 16-16V82q0-16 16-16h18m-9-9 9 9-9 9"/>
+    <path d="M431 120h20q16 0 16 16v22q0 16 16 16h18m-9-9 9 9-9 9"/>
+    <path d="M730 66h17q16 0 16 16v22q0 16 16 16h23m-9-9 9 9-9 9"/>
+    <path d="M730 174h17q16 0 16-16v-22q0-16 16-16h23"/>
+  </g>
+  <g stroke="#c0b1ff" stroke-width="2" fill="#fff">
+    <rect x="24" y="60" width="172" height="120" rx="16"/>
+    <rect x="508" y="24" width="222" height="84" rx="14"/>
+    <rect x="508" y="132" width="222" height="84" rx="14"/>
+  </g>
+  <rect x="262" y="60" width="170" height="120" rx="16" fill="#694ee1"/>
+  <rect x="809" y="60" width="167" height="120" rx="16" fill="#2de9a6"/>
+  <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path stroke="#694ee1" d="M98 86h24a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6h-14l-12 9v-10a6 6 0 0 1-4-6V92a6 6 0 0 1 6-6Zm3 10h18m-18 8h11"/>
+    <g stroke="#fff">
+      <rect x="328" y="86" width="38" height="14" rx="4"/>
+      <rect x="328" y="106" width="38" height="14" rx="4"/>
+      <path d="M335 93h1m-1 20h1"/>
+    </g>
+    <path stroke="#230d43" d="m874 93 4 4 7-9m-11 22 4 4 7-9m6-12h20m-20 17h20"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#230d43">
+    <text x="110" y="155">You ask</text>
+    <text x="347" y="155" fill="#fff">AI calls MCP</text>
+    <text x="619" y="61">Plan a trip</text>
+    <text x="619" y="169">Compare fares</text>
+    <text x="892" y="155">AI replies</text>
+    <g font-size="19" font-weight="400" fill="#332f4a">
+      <text x="619" y="88">Dates and airports</text>
+      <text x="619" y="196">Miles and fees</text>
+    </g>
+  </g>
+</svg>
